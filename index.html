@@ -1,0 +1,82 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CampusNotes - Study Material</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <header>
+        <h2>📚 CampusNotes</h2>
+
+        <nav>
+            <a href="/">Home</a>
+            <a href="/notes">Notes</a>
+            <a href="/pyqs">PYQs</a>
+            <a href="/search">Search</a>
+            <a href="/upload">Upload</a>
+            <a href="/login">Login</a>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+
+        <h1>Welcome to CampusNotes</h1>
+
+        <p>Your one-stop platform for college study materials.</p>
+
+        <h2>Find Your Study Materials</h2>
+
+        <!-- Search Form -->
+        <form action="/search" method="GET">
+            <input
+                type="text"
+                name="subject"
+                placeholder="Search your subject..."
+                required
+            >
+
+            <button type="submit">Search</button>
+        </form>
+
+        <br><br>
+
+        <!-- Notes Section -->
+        <section>
+            <h2>Study Notes</h2>
+            <p>Find notes for your college subjects.</p>
+            <a href="/notes">Explore Notes</a>
+        </section>
+
+        <br>
+
+        <!-- PYQs Section -->
+        <section>
+            <h2>Previous Year Questions</h2>
+            <p>Prepare for exams using previous year papers.</p>
+            <a href="/pyqs">Explore PYQs</a>
+        </section>
+
+        <br>
+
+        <!-- Upload Section -->
+        <section>
+            <h2>Share Your Materials</h2>
+            <p>Help other students by sharing your notes.</p>
+            <a href="/upload">Upload Materials</a>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p>© 2026 CampusNotes. All Rights Reserved.</p>
+    </footer>
+
+</body>
+</html>

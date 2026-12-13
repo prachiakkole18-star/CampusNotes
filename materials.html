@@ -1,0 +1,26 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CampusNotes - Study Materials</title>
+</head>
+<body>
+
+    <h1>CampusNotes</h1>
+    <h2>Available Study Materials</h2>
+
+    {% for material in materials %}
+        <div>
+            <h3>{{ material[1] }}</h3>
+            <p>Department: {{ material[2] }}</p>
+            <p>Year: {{ material[3] }}</p>
+            <p>Subject: {{ material[4] }}</p>
+            <p>Type: {{ material[5] }}</p>
+
+            <a href="/download/{{ material[6] }}">Download</a>
+        </div>
+        <hr>
+    {% endfor %}
+
+</body>
+</html>
