@@ -1,0 +1,62 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CampusNotes - Upload</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<header>
+    <h2>📚 CampusNotes</h2>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/notes">Notes</a>
+        <a href="/pyqs">PYQs</a>
+        <a href="/search">Search</a>
+        <a href="/logout">Logout</a>
+    </nav>
+</header>
+
+<div class="container">
+    <h1>Upload Study Material</h1>
+
+    <form action="/upload" method="POST" enctype="multipart/form-data">
+
+        <label>Department:</label>
+        <select name="department" required>
+            <option value="CSE">CSE</option>
+            <option value="ENTC">ENTC</option>
+            <option value="Mechanical">Mechanical</option>
+            <option value="Civil">Civil</option>
+            <option value="Electrical">Electrical</option>
+        </select>
+
+        <label>Year:</label>
+        <select name="year" required>
+            <option>First Year</option>
+            <option>Second Year</option>
+            <option>Third Year</option>
+            <option>Fourth Year</option>
+        </select>
+
+        <label>Subject:</label>
+        <input type="text" name="subject" required>
+
+        <label>Material Type:</label>
+        <select name="material_type" required>
+            <option>Notes</option>
+            <option>PYQs</option>
+        </select>
+
+        <label>Select File:</label>
+        <input type="file" name="file" accept=".pdf" required>
+
+        <button type="submit">Upload Material</button>
+
+    </form>
+</div>
+
+</body>
+</html>
