@@ -1,0 +1,55 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CampusNotes - PYQs</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<header>
+    <h2>📚 CampusNotes</h2>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/notes">Notes</a>
+        <a href="/search">Search</a>
+        <a href="/logout">Logout</a>
+    </nav>
+</header>
+
+<div class="container">
+    <h1>📝 Previous Year Questions</h1>
+
+    <h2>Uploaded PYQs</h2>
+
+    {% for item in materials %}
+    <div class="card">
+        <h3>{{ item['subject'] }}</h3>
+        <p>Department: {{ item['department'] }}</p>
+        <p>Year: {{ item['year'] }}</p>
+        <a href="{{ url_for('download', filename=item['filename']) }}">
+            Download PDF
+        </a>
+    </div>
+    {% else %}
+    <p>No PYQs uploaded yet.</p>
+    {% endfor %}
+
+    <h2>RIT Library Papers</h2>
+
+    {% for paper in rit_papers %}
+    <div class="card">
+        <h3>{{ paper['name'] }}</h3>
+        <a href="{{ paper['url'] }}" target="_blank">
+            View PDF
+        </a>
+    </div>
+    {% else %}
+    <p>Library papers are currently unavailable.</p>
+    {% endfor %}
+
+</div>
+
+</body>
+</html>
