@@ -1,0 +1,50 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CampusNotes - Bulk Upload</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<header>
+    <h2>📚 CampusNotes</h2>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/upload">Upload PDF</a>
+        <a href="/logout">Logout</a>
+    </nav>
+</header>
+
+<div class="container">
+    <h1>📤 Bulk Upload Materials</h1>
+
+    <p>Upload a ZIP file containing multiple PDF materials.</p>
+
+    <form action="/bulk-upload" method="POST" enctype="multipart/form-data">
+
+        <label>Select ZIP File:</label>
+        <input type="file" name="zipfile" accept=".zip" required>
+
+        <button type="submit">Upload ZIP</button>
+
+    </form>
+
+    <h3>ZIP folder structure</h3>
+
+    <pre>
+bulk_materials/
+  CSE/
+    Second Year/
+      Data Structures/
+        Notes/
+          notes.pdf
+        PYQs/
+          paper.pdf
+    </pre>
+
+</div>
+
+</body>
+</html>
