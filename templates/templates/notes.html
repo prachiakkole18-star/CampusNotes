@@ -1,0 +1,39 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CampusNotes - Notes</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<header>
+    <h2>📚 CampusNotes</h2>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/pyqs">PYQs</a>
+        <a href="/search">Search</a>
+        <a href="/logout">Logout</a>
+    </nav>
+</header>
+
+<div class="container">
+    <h1>📚 Study Notes</h1>
+
+    {% for item in materials %}
+    <div class="card">
+        <h3>{{ item['subject'] }}</h3>
+        <p>Department: {{ item['department'] }}</p>
+        <p>Year: {{ item['year'] }}</p>
+        <a href="{{ url_for('download', filename=item['filename']) }}">
+            Download PDF
+        </a>
+    </div>
+    {% else %}
+    <p>No Notes uploaded yet.</p>
+    {% endfor %}
+</div>
+
+</body>
+</html>
