@@ -1,0 +1,82 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CampusNotes - Search</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<header>
+    <h2>📚 CampusNotes</h2>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/notes">Notes</a>
+        <a href="/pyqs">PYQs</a>
+        <a href="/logout">Logout</a>
+    </nav>
+</header>
+
+<div class="container">
+    <h1>🔍 Search Study Materials</h1>
+
+    <form action="/search" method="POST">
+
+        <label>Subject:</label>
+        <select name="subject" required>
+            <option value="">Select Subject</option>
+            <option>Data Structures</option>
+            <option>Python Programming</option>
+            <option>Operating Systems</option>
+            <option>Digital Logic</option>
+        </select>
+
+        <label>Material Type:</label>
+        <select name="material_type" required>
+            <option value="">Select Type</option>
+            <option>Notes</option>
+            <option>PYQs</option>
+        </select>
+
+        <label>Department:</label>
+        <select name="department" required>
+            <option value="">Select Department</option>
+            <option>CSE</option>
+            <option>ENTC</option>
+            <option>Mechanical</option>
+            <option>Civil</option>
+            <option>Electrical</option>
+        </select>
+
+        <label>Year:</label>
+        <select name="year" required>
+            <option value="">Select Year</option>
+            <option>First Year</option>
+            <option>Second Year</option>
+            <option>Third Year</option>
+            <option>Fourth Year</option>
+        </select>
+
+        <button type="submit">Search</button>
+    </form>
+
+    <h2>Search Results</h2>
+
+    {% for item in materials %}
+    <div class="card">
+        <h3>{{ item['subject'] }}</h3>
+        <p>{{ item['department'] }} - {{ item['year'] }}</p>
+        <p>{{ item['material_type'] }}</p>
+        <a href="{{ url_for('download', filename=item['filename']) }}">
+            Download PDF
+        </a>
+    </div>
+    {% else %}
+    <p>No study materials found.</p>
+    {% endfor %}
+
+</div>
+
+</body>
+</html>
