@@ -3,206 +3,200 @@
 <html>
 <head>
     <title>Search Materials | CampusNotes</title>
-
-    <link rel="stylesheet"
-    href="{{ url_for('static', filename='css/style.css') }}">
-
     <style>
         body {
             margin: 0;
             font-family: Arial, sans-serif;
-            background: #f2f5ff;
+            background: linear-gradient(135deg, #e8edff, #f8eaff);
             color: #263b80;
         }
-
-        .header {
+        header {
             background: #263b80;
             color: white;
-            padding: 25px 8%;
+            padding: 20px 8%;
         }
-
         .container {
-            max-width: 900px;
-            margin: 30px auto;
-            padding: 20px;
+            max-width: 850px;
+            margin: 35px auto;
+            padding: 15px;
         }
-
         .card {
             background: white;
-            padding: 25px;
-            border-radius: 15px;
-            margin-bottom: 22px;
-            box-shadow: 0 4px 15px #00000010;
+            padding: 30px;
+            border-radius: 18px;
+            box-shadow: 0 5px 20px #263b8020;
         }
-
-        .filters {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 18px;
-        }
-
+        h2 { text-align: center; }
         label {
-            font-weight: bold;
             display: block;
-            margin-bottom: 8px;
+            margin: 15px 0 7px;
+            font-weight: bold;
         }
-
-        select {
+        select, button {
             width: 100%;
-            padding: 12px;
+            padding: 13px;
+            border-radius: 9px;
+            box-sizing: border-box;
+        }
+        select {
             border: 1px solid #ccd5ee;
-            border-radius: 8px;
             background: white;
         }
-
         button {
+            margin-top: 22px;
+            border: none;
             background: #263b80;
             color: white;
-            border: none;
-            padding: 13px 25px;
-            border-radius: 8px;
-            cursor: pointer;
-            margin-top: 20px;
             font-size: 16px;
+            cursor: pointer;
         }
-
-        button:hover {
-            background: #4059a5;
+        .result {
+            background: white;
+            padding: 18px;
+            margin-top: 15px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #263b8015;
         }
-
-        .empty {
-            text-align: center;
-            padding: 35px 15px;
-            color: #66739a;
-        }
-
-        .emoji {
-            font-size: 50px;
-        }
-
+        .result a { color: #263b80; font-weight: bold; }
         .back {
+            display: block;
+            text-align: center;
+            margin: 25px;
             color: #263b80;
             text-decoration: none;
             font-weight: bold;
         }
-
-        @media(max-width:600px) {
-            .filters {
-                grid-template-columns: 1fr;
-            }
-        }
     </style>
 </head>
-
 <body>
 
-<div class="header">
+<header>
     <h1>📚 CampusNotes</h1>
-    <p>Your Learning Journey Starts Here!</p>
-</div>
+    <p>Find your study materials</p>
+</header>
 
 <div class="container">
+<div class="card">
 
-    <div class="card">
-        <h2>🔍 Find Your Study Materials</h2>
-        <p>Choose your branch, year and subject.</p>
+    <h2>🔍 Search Study Materials</h2>
 
-        <form action="{{ url_for('search') }}" method="GET">
+    <form method="GET" action="{{ url_for('search') }}">
 
-            <div class="filters">
-
-                <div>
-                    <label>Select Branch</label>
-                    <select name="department">
-                        <option value="All">All Branches</option>
-                        {% for d in ['CSE','ENTC','Mechanical','Civil','Electrical'] %}
-                        <option value="{{ d }}" {% if department == d %}selected{% endif %}>{{ d }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-
-                <div>
-                    <label>Select Year</label>
-                    <select name="year">
-                        <option value="All">All Years</option>
-                        {% for y in ['First Year','Second Year','Third Year','Fourth Year'] %}
-                        <option value="{{ y }}" {% if year == y %}selected{% endif %}>{{ y }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-
-                <div>
-                    <label>Select Subject</label>
-                    <select name="subject">
-                        <option value="All">All Subjects</option>
-                        {% for s in ['Data Structures','Python Programming','Operating Systems','Digital Logic'] %}
-                        <option value="{{ s }}" {% if subject == s %}selected{% endif %}>{{ s }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-
-                <div>
-                    <label>Select Material</label>
-                    <select name="material_type">
-                        <option value="All">All Materials</option>
-                        <option value="Notes" {% if material_type == 'Notes' %}selected{% endif %}>Study Notes</option>
-                        <option value="PYQs" {% if material_type == 'PYQs' %}selected{% endif %}>Previous Year Questions</option>
-                    </select>
-                </div>
-
-            </div>
-
-            <button type="submit">🔍 Search Materials</button>
-
-        </form>
-    </div>
-
-    <div class="card">
-        <h2>📂 Available PDFs</h2>
-
-        {% if materials %}
-
-            {% for material in materials %}
-                <p>📄 {{ material.subject }} - {{ material.material_type }}</p>
-                <a href="{{ url_for('download_file', filename=material.filename) }}">
-                    Download PDF ⬇️
-                </a>
+        <label>Department</label>
+        <select name="department" id="department">
+            <option value="">All Departments</option>
+            {% for d in ["CSE", "ENTC", "Mechanical", "Civil", "Electrical", "Mechatronics"] %}
+            <option value="{{ d }}" {% if selected_department == d %}selected{% endif %}>{{ d }}</option>
             {% endfor %}
+        </select>
 
-        {% elif material_type == 'Notes' %}
+        <label>Year</label>
+        <select name="year" id="year">
+            <option value="">All Years</option>
+            {% for y in ["First Year", "Second Year", "Third Year", "Fourth Year"] %}
+            <option value="{{ y }}" {% if selected_year == y %}selected{% endif %}>{{ y }}</option>
+            {% endfor %}
+        </select>
 
-            <div class="empty">
-                <div class="emoji">📚</div>
-                <h3>No Study Notes Available Yet!</h3>
-                <p>Study notes will appear here when uploaded.</p>
-                <a href="/upload">📤 Upload Notes</a>
-            </div>
+        <label>Semester</label>
+        <select name="semester" id="semester">
+            <option value="">All Semesters</option>
+        </select>
 
-        {% elif material_type == 'PYQs' %}
+        <label>Subject</label>
+        <select name="subject" id="subject">
+            <option value="">All Subjects</option>
+        </select>
 
-            <div class="empty">
-                <div class="emoji">📝</div>
-                <h3>No Previous Year Questions Available Yet!</h3>
-                <p>Previous year papers will appear here when uploaded.</p>
-                <a href="/upload">📤 Upload PYQs</a>
-            </div>
+        <label>Material Type</label>
+        <select name="material_type">
+            <option value="">All Materials</option>
+            <option value="Notes" {% if selected_type == "Notes" %}selected{% endif %}>Study Notes</option>
+            <option value="PYQs" {% if selected_type == "PYQs" %}selected{% endif %}>Previous Year Questions</option>
+        </select>
 
-        {% else %}
-
-            <div class="empty">
-                <div class="emoji">📂</div>
-                <h3>No Study Materials Available Yet!</h3>
-                <p>Be the first to share study materials with your classmates.</p>
-                <a href="/upload">📤 Upload Study Material</a>
-            </div>
-
-        {% endif %}
-
-    </div>
-
-    <a class="back" href="/dashboard">← Back to Dashboard</a>
+        <button type="submit">🔍 Search Materials</button>
+    </form>
 
 </div>
+
+<h2>📖 Search Results</h2>
+
+{% if materials %}
+    {% for material in materials %}
+    <div class="result">
+        <h3>{{ material['subject'] }}</h3>
+        <p>Department: {{ material['department'] }}</p>
+        <p>Year: {{ material['year'] }}</p>
+        <p>Semester: {{ material['semester'] }}</p>
+        <p>Type: {{ material['material_type'] }}</p>
+        <a href="{{ url_for('download_file', filename=material['filename']) }}">📥 Download PDF</a>
+    </div>
+    {% endfor %}
+{% else %}
+    <p style="text-align:center;">No study materials found. Try different filters.</p>
+{% endif %}
+
+<a class="back" href="{{ url_for('dashboard') }}">← Back to Dashboard</a>
+
+</div>
+
+<script>
+const department = document.getElementById("department");
+const year = document.getElementById("year");
+const semester = document.getElementById("semester");
+const subject = document.getElementById("subject");
+
+const semesterOptions = {
+    "First Year": ["Semester 1", "Semester 2"],
+    "Second Year": ["Semester 3", "Semester 4"],
+    "Third Year": ["Semester 5", "Semester 6"],
+    "Fourth Year": ["Semester 7", "Semester 8"]
+};
+
+function updateSemesters() {
+    semester.innerHTML = '<option value="">All Semesters</option>';
+
+    (semesterOptions[year.value] || []).forEach(s => {
+        const option = document.createElement("option");
+        option.value = s;
+        option.textContent = s;
+        semester.appendChild(option);
+    });
+}
+
+async function updateSubjects() {
+    subject.innerHTML = '<option value="">All Subjects</option>';
+
+    if (!department.value || !year.value || !semester.value) return;
+
+    const url = "{{ url_for('get_subjects') }}" +
+        "?department=" + encodeURIComponent(department.value) +
+        "&year=" + encodeURIComponent(year.value) +
+        "&semester=" + encodeURIComponent(semester.value);
+
+    const response = await fetch(url);
+    const data = await response.json();
+
+    data.subjects.forEach(s => {
+        const option = document.createElement("option");
+        option.value = s;
+        option.textContent = s;
+        subject.appendChild(option);
+    });
+}
+
+department.addEventListener("change", updateSubjects);
+
+year.addEventListener("change", function() {
+    updateSemesters();
+    updateSubjects();
+});
+
+semester.addEventListener("change", updateSubjects);
+
+updateSemesters();
+</script>
 
 </body>
 </html>
