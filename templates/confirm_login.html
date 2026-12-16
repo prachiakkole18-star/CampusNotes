@@ -1,0 +1,141 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login Successful | CampusNotes</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #172554, #4338ca, #7c3aed);
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            width: 100%;
+            max-width: 500px;
+            padding: 50px 35px;
+            border-radius: 25px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            animation: appear 0.8s ease;
+        }
+
+        @keyframes appear {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logo {
+            color: #263b80;
+            font-size: 27px;
+            font-weight: bold;
+            margin-bottom: 30px;
+        }
+
+        .success-icon {
+            width: 90px;
+            height: 90px;
+            background: #dcfce7;
+            color: #16a34a;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            margin: 0 auto 25px;
+            animation: pop 0.6s ease;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0); }
+            70% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        h1 {
+            color: #172554;
+            font-size: 29px;
+            margin-bottom: 15px;
+        }
+
+        p {
+            color: #64748b;
+            font-size: 15px;
+            line-height: 1.7;
+            margin-bottom: 25px;
+        }
+
+        .continue {
+            display: block;
+            background: linear-gradient(90deg, #4338ca, #7c3aed);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .continue:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px #c4b5fd;
+        }
+
+        .footer {
+            color: #aaa;
+            font-size: 12px;
+            margin-top: 30px;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <div class="card">
+
+        <div class="logo">📚 CampusNotes</div>
+
+        <div class="success-icon">✓</div>
+
+        <h1>Login Successful!</h1>
+
+        <p>
+            Welcome, {{ session.get('student_name', 'Student') }}! 🎉
+            <br>
+            You have successfully logged in.
+            Your learning journey continues here.
+        </p>
+
+        <a href="{{ url_for('dashboard') }}" class="continue">
+            Continue to CampusNotes →
+        </a>
+
+        <div class="footer">
+            © 2026 CampusNotes | Learn. Explore. Grow.
+        </div>
+
+    </div>
+
+</body>
+</html>
