@@ -2,45 +2,182 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>CampusNotes - Dashboard</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <title>CampusNotes Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #101b46, #3949ab, #7655c8);
+            color: white;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 22px 8%;
+            background: rgba(255,255,255,0.10);
+        }
+
+        nav h2 {
+            font-size: 26px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 22px;
+            font-weight: bold;
+        }
+
+        .container {
+            text-align: center;
+            padding: 65px 20px;
+        }
+
+        .container h1 {
+            font-size: 38px;
+            margin-bottom: 12px;
+        }
+
+        .container p {
+            color: #e0e4ff;
+            margin-bottom: 45px;
+            font-size: 17px;
+        }
+
+        .cards {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            background: white;
+            color: #26356f;
+            width: 240px;
+            padding: 32px 22px;
+            border-radius: 18px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+        }
+
+        .card .emoji {
+            font-size: 48px;
+            margin-bottom: 18px;
+        }
+
+        .card h2 {
+            margin-bottom: 12px;
+        }
+
+        .card p {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 22px;
+        }
+
+        .card a {
+            display: inline-block;
+            background: #3949ab;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .card a:hover {
+            background: #202f7c;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #dce1ff;
+        }
+
+        @media(max-width: 600px) {
+            nav {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            nav a {
+                margin: 5px;
+            }
+
+            .container h1 {
+                font-size: 28px;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-<header>
+<nav>
     <h2>📚 CampusNotes</h2>
-    <nav>
-        <a href="/">Home</a>
-        <a href="/notes">Notes</a>
-        <a href="/pyqs">PYQs</a>
-        <a href="/search">Search</a>
-        <a href="/upload">Upload</a>
-        <a href="/logout">Logout</a>
-    </nav>
-</header>
+    <div>
+        <a href="{{ url_for('dashboard') }}">Home</a>
+        <a href="{{ url_for('search') }}">Search</a>
+        <a href="{{ url_for('upload') }}">Upload</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+</nav>
 
 <div class="container">
-    <h1>Welcome to CampusNotes!</h1>
-    <p>Your one-stop platform for college study materials.</p>
+    <h1>Welcome to CampusNotes 🎓</h1>
+    <p>Choose your study material and make learning easier!</p>
 
-    <div class="dashboard">
-        <h2>Student Dashboard</h2>
+    <div class="cards">
 
-        <p>Access your study materials below.</p>
+        <div class="card">
+            <div class="emoji">📘</div>
+            <h2>Study Notes</h2>
+            <p>Explore subject-wise notes and improve your preparation.</p>
+            <a href="{{ url_for('search', material_type='Notes') }}">Explore Notes</a>
+        </div>
 
-        <a href="/notes">📚 Study Notes</a>
-        <br><br>
+        <div class="card">
+            <div class="emoji">📝</div>
+            <h2>Previous Year Questions</h2>
+            <p>Practice previous year papers and prepare for exams.</p>
+            <a href="{{ url_for('search', material_type='PYQs') }}">Explore PYQs</a>
+        </div>
 
-        <a href="/pyqs">📝 Previous Year Questions</a>
-        <br><br>
+        <div class="card">
+            <div class="emoji">🔍</div>
+            <h2>Search Materials</h2>
+            <p>Find materials using branch, year and subject filters.</p>
+            <a href="{{ url_for('search') }}">Search Now</a>
+        </div>
 
-        <a href="/search">🔍 Search Materials</a>
-        <br><br>
+        <div class="card">
+            <div class="emoji">📤</div>
+            <h2>Upload PDF</h2>
+            <p>Share your notes and question papers with other students.</p>
+            <a href="{{ url_for('upload') }}">Upload Now</a>
+        </div>
 
-        <a href="/upload">📤 Upload Materials</a>
     </div>
 </div>
+
+<footer>
+    © 2026 CampusNotes | Learn. Explore. Grow.
+</footer>
 
 </body>
 </html>
