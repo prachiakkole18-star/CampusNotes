@@ -2,79 +2,205 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>CampusNotes - Search</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <title>Search Materials | CampusNotes</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f2f5ff;
+            color: #263b80;
+        }
+
+        .header {
+            background: #263b80;
+            color: white;
+            padding: 25px 8%;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 22px;
+            box-shadow: 0 4px 15px #00000010;
+        }
+
+        .filters {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccd5ee;
+            border-radius: 8px;
+            background: white;
+        }
+
+        button {
+            background: #263b80;
+            color: white;
+            border: none;
+            padding: 13px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 20px;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #4059a5;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 35px 15px;
+            color: #66739a;
+        }
+
+        .emoji {
+            font-size: 50px;
+        }
+
+        .back {
+            color: #263b80;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        @media(max-width:600px) {
+            .filters {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
-<header>
-    <h2>📚 CampusNotes</h2>
-    <nav>
-        <a href="/">Home</a>
-        <a href="/dashboard">Dashboard</a>
-        <a href="/notes">Notes</a>
-        <a href="/pyqs">PYQs</a>
-        <a href="/logout">Logout</a>
-    </nav>
-</header>
+<div class="header">
+    <h1>📚 CampusNotes</h1>
+    <p>Your Learning Journey Starts Here!</p>
+</div>
 
 <div class="container">
-    <h1>🔍 Search Study Materials</h1>
 
-    <form action="/search" method="POST">
-
-        <label>Subject:</label>
-        <select name="subject" required>
-            <option value="">Select Subject</option>
-            <option>Data Structures</option>
-            <option>Python Programming</option>
-            <option>Operating Systems</option>
-            <option>Digital Logic</option>
-        </select>
-
-        <label>Material Type:</label>
-        <select name="material_type" required>
-            <option value="">Select Type</option>
-            <option>Notes</option>
-            <option>PYQs</option>
-        </select>
-
-        <label>Department:</label>
-        <select name="department" required>
-            <option value="">Select Department</option>
-            <option>CSE</option>
-            <option>ENTC</option>
-            <option>Mechanical</option>
-            <option>Civil</option>
-            <option>Electrical</option>
-        </select>
-
-        <label>Year:</label>
-        <select name="year" required>
-            <option value="">Select Year</option>
-            <option>First Year</option>
-            <option>Second Year</option>
-            <option>Third Year</option>
-            <option>Fourth Year</option>
-        </select>
-
-        <button type="submit">Search</button>
-    </form>
-
-    <h2>Search Results</h2>
-
-    {% for item in materials %}
     <div class="card">
-        <h3>{{ item['subject'] }}</h3>
-        <p>{{ item['department'] }} - {{ item['year'] }}</p>
-        <p>{{ item['material_type'] }}</p>
-        <a href="{{ url_for('download', filename=item['filename']) }}">
-            Download PDF
-        </a>
+        <h2>🔍 Find Your Study Materials</h2>
+        <p>Choose your branch, year and subject.</p>
+
+        <form action="{{ url_for('search') }}" method="GET">
+
+            <div class="filters">
+
+                <div>
+                    <label>Select Branch</label>
+                    <select name="department">
+                        <option value="All">All Branches</option>
+                        {% for d in ['CSE','ENTC','Mechanical','Civil','Electrical'] %}
+                        <option value="{{ d }}" {% if department == d %}selected{% endif %}>{{ d }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label>Select Year</label>
+                    <select name="year">
+                        <option value="All">All Years</option>
+                        {% for y in ['First Year','Second Year','Third Year','Fourth Year'] %}
+                        <option value="{{ y }}" {% if year == y %}selected{% endif %}>{{ y }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label>Select Subject</label>
+                    <select name="subject">
+                        <option value="All">All Subjects</option>
+                        {% for s in ['Data Structures','Python Programming','Operating Systems','Digital Logic'] %}
+                        <option value="{{ s }}" {% if subject == s %}selected{% endif %}>{{ s }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label>Select Material</label>
+                    <select name="material_type">
+                        <option value="All">All Materials</option>
+                        <option value="Notes" {% if material_type == 'Notes' %}selected{% endif %}>Study Notes</option>
+                        <option value="PYQs" {% if material_type == 'PYQs' %}selected{% endif %}>Previous Year Questions</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <button type="submit">🔍 Search Materials</button>
+
+        </form>
     </div>
-    {% else %}
-    <p>No study materials found.</p>
-    {% endfor %}
+
+    <div class="card">
+        <h2>📂 Available PDFs</h2>
+
+        {% if materials %}
+
+            {% for material in materials %}
+                <p>📄 {{ material.subject }} - {{ material.material_type }}</p>
+                <a href="{{ url_for('download_file', filename=material.filename) }}">
+                    Download PDF ⬇️
+                </a>
+            {% endfor %}
+
+        {% elif material_type == 'Notes' %}
+
+            <div class="empty">
+                <div class="emoji">📚</div>
+                <h3>No Study Notes Available Yet!</h3>
+                <p>Study notes will appear here when uploaded.</p>
+                <a href="/upload">📤 Upload Notes</a>
+            </div>
+
+        {% elif material_type == 'PYQs' %}
+
+            <div class="empty">
+                <div class="emoji">📝</div>
+                <h3>No Previous Year Questions Available Yet!</h3>
+                <p>Previous year papers will appear here when uploaded.</p>
+                <a href="/upload">📤 Upload PYQs</a>
+            </div>
+
+        {% else %}
+
+            <div class="empty">
+                <div class="emoji">📂</div>
+                <h3>No Study Materials Available Yet!</h3>
+                <p>Be the first to share study materials with your classmates.</p>
+                <a href="/upload">📤 Upload Study Material</a>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    <a class="back" href="/dashboard">← Back to Dashboard</a>
 
 </div>
 
