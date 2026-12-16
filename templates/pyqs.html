@@ -3,51 +3,112 @@
 <html>
 <head>
     <title>CampusNotes - PYQs</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f5ff;
+            margin: 0;
+            padding: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #263b80;
+        }
+
+        h2 {
+            color: #263b80;
+            margin-top: 35px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+        }
+
+        .material {
+            background: white;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        a {
+            color: #263b80;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
 </head>
+
 <body>
 
-<header>
-    <h2>📚 CampusNotes</h2>
-    <nav>
-        <a href="/">Home</a>
-        <a href="/dashboard">Dashboard</a>
-        <a href="/notes">Notes</a>
-        <a href="/search">Search</a>
-        <a href="/logout">Logout</a>
-    </nav>
-</header>
-
 <div class="container">
-    <h1>📝 Previous Year Questions</h1>
 
-    <h2>Uploaded PYQs</h2>
+    <h1>Previous Year Question Papers</h1>
 
-    {% for item in materials %}
-    <div class="card">
-        <h3>{{ item['subject'] }}</h3>
-        <p>Department: {{ item['department'] }}</p>
-        <p>Year: {{ item['year'] }}</p>
-        <a href="{{ url_for('download', filename=item['filename']) }}">
-            Download PDF
-        </a>
-    </div>
+    <!-- UPLOADED PYQs -->
+    <h2>CampusNotes Question Papers</h2>
+
+    {% if materials %}
+
+        {% for material in materials %}
+
+            <div class="material">
+
+                <h3>{{ material['subject'] }}</h3>
+
+                <p>Department: {{ material['department'] }}</p>
+
+                <p>Year: {{ material['year'] }}</p>
+
+                <p>File: {{ material['filename'] }}</p>
+
+                <a href="{{ url_for('download', filename=material['filename']) }}">
+                    Download PDF
+                </a>
+
+            </div>
+
+        {% endfor %}
+
     {% else %}
-    <p>No PYQs uploaded yet.</p>
-    {% endfor %}
 
-    <h2>RIT Library Papers</h2>
+        <p>No PYQs uploaded yet.</p>
 
-    {% for paper in rit_papers %}
-    <div class="card">
-        <h3>{{ paper['name'] }}</h3>
-        <a href="{{ paper['url'] }}" target="_blank">
-            View PDF
-        </a>
-    </div>
+    {% endif %}
+
+
+    <!-- RIT CSE QUESTION PAPERS -->
+    <h2>RIT CSE Previous Year Question Papers</h2>
+
+    {% if rit_papers %}
+
+        {% for paper in rit_papers %}
+
+            <div class="material">
+
+                <h3>{{ paper.name }}</h3>
+
+                <a href="{{ paper.url }}" target="_blank">
+                    View / Download Paper
+                </a>
+
+            </div>
+
+        {% endfor %}
+
     {% else %}
-    <p>Library papers are currently unavailable.</p>
-    {% endfor %}
+
+        <p>No RIT question papers found or RIT website is unavailable.</p>
+
+    {% endif %}
 
 </div>
 
