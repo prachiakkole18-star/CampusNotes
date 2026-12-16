@@ -2,60 +2,215 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>CampusNotes - Upload</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <title>Upload Materials | CampusNotes</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f2f5ff;
+            color: #263b80;
+        }
+
+        header {
+            background: #263b80;
+            color: white;
+            padding: 20px 8%;
+        }
+
+        header h1 {
+            margin: 0;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 18px;
+            box-shadow: 0 5px 20px #263b8015;
+        }
+
+        .card h2 {
+            text-align: center;
+            font-size: 27px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #7783a3;
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin: 18px 0 8px;
+        }
+
+        select, input[type="file"] {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ccd5ee;
+            border-radius: 9px;
+            background: white;
+            box-sizing: border-box;
+        }
+
+        input[type="file"] {
+            background: #f7f9ff;
+            border: 2px dashed #8299dc;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            margin-top: 25px;
+            border: none;
+            border-radius: 10px;
+            background: #263b80;
+            color: white;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #4059a5;
+        }
+
+        .tip {
+            background: #eef3ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: center;
+            color: #52628e;
+        }
+
+        .back {
+            display: block;
+            text-align: center;
+            margin-top: 25px;
+            color: #263b80;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .message {
+            background: #e8f8ee;
+            color: #16834a;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        @media(max-width:600px) {
+            .container {
+                padding: 12px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
 <header>
-    <h2>📚 CampusNotes</h2>
-    <nav>
-        <a href="/">Home</a>
-        <a href="/dashboard">Dashboard</a>
-        <a href="/notes">Notes</a>
-        <a href="/pyqs">PYQs</a>
-        <a href="/search">Search</a>
-        <a href="/logout">Logout</a>
-    </nav>
+    <h1>📚 CampusNotes</h1>
+    <p>Share • Learn • Grow</p>
 </header>
 
 <div class="container">
-    <h1>Upload Study Material</h1>
 
-    <form action="/upload" method="POST" enctype="multipart/form-data">
+    <div class="card">
 
-        <label>Department:</label>
-        <select name="department" required>
-            <option value="CSE">CSE</option>
-            <option value="ENTC">ENTC</option>
-            <option value="Mechanical">Mechanical</option>
-            <option value="Civil">Civil</option>
-            <option value="Electrical">Electrical</option>
-        </select>
+        <h2>📤 Upload Notes & PYQs</h2>
 
-        <label>Year:</label>
-        <select name="year" required>
-            <option>First Year</option>
-            <option>Second Year</option>
-            <option>Third Year</option>
-            <option>Fourth Year</option>
-        </select>
+        <p class="subtitle">
+            Help your batchmates by sharing useful study materials!
+        </p>
 
-        <label>Subject:</label>
-        <input type="text" name="subject" required>
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <div class="message">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
 
-        <label>Material Type:</label>
-        <select name="material_type" required>
-            <option>Notes</option>
-            <option>PYQs</option>
-        </select>
+        <form action="{{ url_for('upload') }}"
+              method="POST"
+              enctype="multipart/form-data">
 
-        <label>Select File:</label>
-        <input type="file" name="file" accept=".pdf" required>
+            <label>🏫 Department</label>
+            <select name="department" required>
+                <option value="">Select Department</option>
+                <option value="CSE">CSE</option>
+                <option value="ENTC">ENTC</option>
+                <option value="Mechanical">Mechanical</option>
+                <option value="Civil">Civil</option>
+                <option value="Electrical">Electrical</option>
+            </select>
 
-        <button type="submit">Upload Material</button>
+            <label>🎓 Year</label>
+            <select name="year" required>
+                <option value="">Select Year</option>
+                <option value="First Year">First Year</option>
+                <option value="Second Year">Second Year</option>
+                <option value="Third Year">Third Year</option>
+                <option value="Fourth Year">Fourth Year</option>
+            </select>
 
-    </form>
+            <label>📚 Subject</label>
+            <select name="subject" required>
+                <option value="">Select Subject</option>
+                <option value="Data Structures">Data Structures</option>
+                <option value="Python Programming">Python Programming</option>
+                <option value="Operating Systems">Operating Systems</option>
+                <option value="Digital Logic">Digital Logic</option>
+            </select>
+
+            <label>📁 Material Type</label>
+            <select name="material_type" required>
+                <option value="">Select Type</option>
+                <option value="Notes">Study Notes</option>
+                <option value="PYQs">Previous Year Questions</option>
+            </select>
+
+            <label>📎 Select PDF File</label>
+            <input type="file"
+                   name="file"
+                   accept=".pdf,application/pdf"
+                   required>
+
+            <div class="tip">
+                💡 Upload useful study materials and help your classmates!
+                <br>
+                <small>PDF files only.</small>
+            </div>
+
+            <button type="submit">
+                🚀 Upload Material
+            </button>
+
+        </form>
+
+    </div>
+
+    <a class="back" href="{{ url_for('dashboard') }}">
+        ← Back to Dashboard
+    </a>
+
 </div>
 
 </body>
