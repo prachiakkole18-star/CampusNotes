@@ -2,38 +2,284 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>CampusNotes - Login</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <title>CampusNotes | Student Login</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            background: #f3f4ff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+        }
+
+        .main {
+            display: flex;
+            width: 100%;
+            max-width: 1000px;
+            min-height: 580px;
+            background: white;
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(35, 35, 100, 0.15);
+        }
+
+        /* LEFT SIDE */
+
+        .left {
+            width: 50%;
+            background: linear-gradient(145deg, #172554, #4338ca, #7c3aed);
+            color: white;
+            padding: 50px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .brand {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 60px;
+        }
+
+        .brand span {
+            color: #c4b5fd;
+        }
+
+        .left h1 {
+            font-size: 37px;
+            line-height: 1.3;
+            margin-bottom: 20px;
+        }
+
+        .left p {
+            color: #e0e7ff;
+            line-height: 1.8;
+            font-size: 15px;
+        }
+
+        .illustration {
+            font-size: 90px;
+            text-align: center;
+            margin: 35px 0;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+
+        .features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .features span {
+            background: rgba(255,255,255,0.15);
+            padding: 10px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+
+        /* RIGHT SIDE */
+
+        .right {
+            width: 50%;
+            padding: 65px 55px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .right h2 {
+            color: #172554;
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #777;
+            margin-bottom: 35px;
+            font-size: 14px;
+        }
+
+        label {
+            display: block;
+            color: #333;
+            font-size: 14px;
+            font-weight: bold;
+            margin: 17px 0 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid #dce0ec;
+            border-radius: 9px;
+            font-size: 14px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            border-color: #635bdb;
+            box-shadow: 0 0 0 3px #e9e7ff;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            margin-top: 30px;
+            border: none;
+            border-radius: 9px;
+            background: linear-gradient(90deg, #4338ca, #7c3aed);
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px #c4b5fd;
+        }
+
+        .register {
+            text-align: center;
+            margin-top: 28px;
+            color: #777;
+            font-size: 14px;
+        }
+
+        a {
+            color: #5145cd;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .footer {
+            text-align: center;
+            color: #aaa;
+            font-size: 12px;
+            margin-top: 35px;
+        }
+
+        @media(max-width: 750px) {
+            body {
+                padding: 15px;
+            }
+
+            .main {
+                flex-direction: column;
+            }
+
+            .left, .right {
+                width: 100%;
+            }
+
+            .left {
+                padding: 35px 25px;
+            }
+
+            .brand {
+                margin-bottom: 25px;
+            }
+
+            .left h1 {
+                font-size: 30px;
+            }
+
+            .illustration {
+                font-size: 65px;
+                margin: 20px;
+            }
+
+            .right {
+                padding: 40px 25px;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-<header>
-    <h2>📚 CampusNotes</h2>
-    <nav>
-        <a href="/">Home</a>
-        <a href="/register">Register</a>
-    </nav>
-</header>
+<div class="main">
 
-<div class="container">
-    <h1>Student Login</h1>
+    <div class="left">
 
-    <form action="/login" method="POST">
+        <div class="brand">📚 Campus<span>Notes</span></div>
 
-        <label>Email:</label>
-        <input type="email" name="email" placeholder="Enter your email" required>
+        <h1>Welcome Back, Student! 👋</h1>
 
-        <label>Password:</label>
-        <input type="password" name="password" placeholder="Enter your password" required>
+        <p>
+            Your learning journey continues here.
+            Login to access your study notes,
+            previous year question papers
+            and academic resources.
+        </p>
 
-        <button type="submit">Login</button>
+        <div class="illustration">🎓 📖 💻</div>
 
-    </form>
+        <div class="features">
+            <span>📚 Study Notes</span>
+            <span>📝 PYQs</span>
+            <span>🔍 Search</span>
+        </div>
 
-    <p>Don't have an account?
-        <a href="/register">Register here</a>
-    </p>
+    </div>
+
+    <div class="right">
+
+        <h2>Student Login 🔐</h2>
+
+        <p class="subtitle">
+            Enter your details to access your account.
+        </p>
+
+        <form method="POST" action="{{ url_for('login') }}">
+
+            <label>Gmail ID</label>
+            <input type="email"
+                   name="email"
+                   placeholder="Enter your registered Gmail"
+                   required>
+
+            <label>Password</label>
+            <input type="password"
+                   name="password"
+                   placeholder="Enter your password"
+                   required>
+
+            <button type="submit">Login to CampusNotes →</button>
+
+        </form>
+
+        <p class="register">
+            Don't have an account?
+            <a href="{{ url_for('register') }}">Create Account</a>
+        </p>
+
+        <div class="footer">
+            © 2026 CampusNotes | Learn. Explore. Grow.
+        </div>
+
+    </div>
 
 </div>
 
