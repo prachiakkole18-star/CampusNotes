@@ -720,16 +720,18 @@ def pyqs():
 
 # ---------------- SEARCH ----------------
 
+
 @app.route("/search", methods=["GET", "POST"])
 def search():
 
     if "student_id" not in session:
         return redirect(url_for("login"))
 
-    material_type = request.values.get("material_type", "All").strip()
-    subject = request.values.get("subject", "All").strip()
     department = request.values.get("department", "All").strip()
     year = request.values.get("year", "All").strip()
+    semester = request.values.get("semester", "All").strip()
+    subject = request.values.get("subject", "All").strip()
+    material_type = request.values.get("material_type", "All").strip()
 
     conn = get_db()
     cursor = conn.cursor()
@@ -737,21 +739,21 @@ def search():
     query = "SELECT * FROM materials WHERE 1=1"
     values = []
 
-    if material_type and material_type != "All":
-        query += " AND LOWER(TRIM(material_type)) = LOWER(TRIM(?))"
-        values.append(material_type)
-
-    if subject and subject != "All":
-        query += " AND LOWER(TRIM(subject)) = LOWER(TRIM(?))"
-        values.append(subject)
-
-    if department and department != "All":
+    if department != "All":
         query += " AND LOWER(TRIM(department)) = LOWER(TRIM(?))"
         values.append(department)
 
-    if year and year != "All":
+    if year != "All":
         query += " AND LOWER(TRIM(year)) = LOWER(TRIM(?))"
         values.append(year)
+
+    if subject != "All":
+        query += " AND LOWER(TRIM(subject)) = LOWER(TRIM(?))"
+        values.append(subject)
+
+    if material_type != "All":
+        query += " AND LOWER(TRIM(material_type)) = LOWER(TRIM(?))"
+        values.append(material_type)
 
     query += " ORDER BY department, year, subject"
 
@@ -763,12 +765,12 @@ def search():
     return render_template(
         "search.html",
         materials=materials,
-        material_type=material_type,
-        subject=subject,
         department=department,
-        year=year
+        year=year,
+        semester=semester,
+        subject=subject,
+        material_type=material_type
     )
-
 
 
 # ---------------- SINGLE PDF UPLOAD ----------------
