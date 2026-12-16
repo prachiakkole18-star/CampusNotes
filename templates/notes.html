@@ -3,36 +3,88 @@
 <html>
 <head>
     <title>CampusNotes - Notes</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f5ff;
+            margin: 0;
+            padding: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #263b80;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+        }
+
+        .material {
+            background: white;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        a {
+            display: inline-block;
+            background: #263b80;
+            color: white;
+            padding: 10px 18px;
+            border-radius: 5px;
+            text-decoration: none;
+        }
+
+        .back {
+            background: #555;
+        }
+    </style>
 </head>
+
 <body>
 
-<header>
-    <h2>📚 CampusNotes</h2>
-    <nav>
-        <a href="/">Home</a>
-        <a href="/dashboard">Dashboard</a>
-        <a href="/pyqs">PYQs</a>
-        <a href="/search">Search</a>
-        <a href="/logout">Logout</a>
-    </nav>
-</header>
-
 <div class="container">
-    <h1>📚 Study Notes</h1>
 
-    {% for item in materials %}
-    <div class="card">
-        <h3>{{ item['subject'] }}</h3>
-        <p>Department: {{ item['department'] }}</p>
-        <p>Year: {{ item['year'] }}</p>
-        <a href="{{ url_for('download', filename=item['filename']) }}">
-            Download PDF
-        </a>
-    </div>
+    <h1>Study Notes</h1>
+
+    {% if materials %}
+
+        {% for material in materials %}
+
+            <div class="material">
+
+                <h3>{{ material[1] }}</h3>
+
+                <p><b>Department:</b> {{ material[4] }}</p>
+
+                <p><b>Year:</b> {{ material[5] }} Year</p>
+
+                <p><b>File:</b> {{ material[3] }}</p>
+
+                <a href="{{ url_for('download_file', filename=material[3]) }}">
+                    Download Notes
+                </a>
+
+            </div>
+
+        {% endfor %}
+
     {% else %}
-    <p>No Notes uploaded yet.</p>
-    {% endfor %}
+
+        <p>No Notes uploaded yet.</p>
+
+    {% endif %}
+
+    <br><br>
+
+    <a href="{{ url_for('dashboard') }}" class="back">
+        Back to Dashboard
+    </a>
+
 </div>
 
 </body>
