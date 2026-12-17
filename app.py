@@ -1092,6 +1092,38 @@ def logout():
 
 
 
+
+@app.route("/get_semesters")
+def get_semesters():
+
+    department = request.args.get("department", "").strip()
+    year = request.args.get("year", "").strip()
+
+    department_name = next(
+        (d for d in DEPARTMENT_SUBJECTS
+         if d.lower() == department.lower()),
+        None
+    )
+
+    if not department_name:
+        return jsonify({"semesters": []})
+
+    year_name = next(
+        (y for y in DEPARTMENT_SUBJECTS[department_name]
+         if y.lower() == year.lower()),
+        None
+    )
+
+    if not year_name:
+        return jsonify({"semesters": []})
+
+    semesters = list(
+        DEPARTMENT_SUBJECTS[department_name][year_name].keys()
+    )
+
+    return jsonify({"semesters": semesters})
+
+
 @app.route("/get_subjects")
 def get_subjects():
 
@@ -1099,26 +1131,29 @@ def get_subjects():
     year = request.args.get("year", "").strip()
     semester = request.args.get("semester", "").strip()
 
-    # Match department
     department_name = next(
         (d for d in DEPARTMENT_SUBJECTS
          if d.lower() == department.lower()),
         None
     )
 
-    # Match year
+    if not department_name:
+        return jsonify({"subjects": []})
+
     year_name = next(
-        (y for y in DEPARTMENT_SUBJECTS.get(department_name, {})
+        (y for y in DEPARTMENT_SUBJECTS[department_name]
          if y.lower() == year.lower()),
         None
-    ) if department_name else None
+    )
 
-    # Match semester
+    if not year_name:
+        return jsonify({"subjects": []})
+
     semester_name = next(
         (s for s in DEPARTMENT_SUBJECTS[department_name][year_name]
          if s.lower() == semester.lower()),
         None
-    ) if department_name and year_name else None
+    )
 
     if not semester_name:
         return jsonify({"subjects": []})
