@@ -17,9 +17,9 @@ from flask import (
     session,
     redirect,
     url_for,
-    jsonify
+    jsonify,
+    flash
 )
-
 from werkzeug.security import (
     generate_password_hash,
     check_password_hash
@@ -793,87 +793,6 @@ def search():
 # ---------------- SINGLE PDF UPLOAD ----------------
 
 
-@app.route("/upload", methods=["GET", "POST"])
-def upload():
-
-    if "student_id" not in session:
-        return redirect(url_for("login"))
-
-    if request.method == "POST":
-
-        subject = request.form.get("subject", "").strip()
-        material_type = request.form.get("material_type", "").strip()
-        department = request.form.get("department", "").strip()
-        year = request.form.get("year", "").strip()
-        semester = request.form.get("semester", "").strip()
-        file = request.files.get("file")
-
-        if not subject or not material_type or not department or not year or not semester:
-            return "Please fill all fields."
-
-        if material_type.lower() not in ["notes", "pyqs"]:
-            return "Invalid material type."
-
-        if department.lower() not in ALLOWED_DEPARTMENTS:
-            return "Invalid department."
-
-        if year.lower() not in ALLOWED_YEARS:
-            return "Invalid year."
-
-        if semester not in [f"Semester {i}" for i in range(1, 9)]:
-            return "Invalid semester."
-
-        department_name = ALLOWED_DEPARTMENTS[department.lower()]
-        year_name = ALLOWED_YEARS[year.lower()]
-
-        allowed_subjects = DEPARTMENT_SUBJECTS.get(
-            department_name, {}
-        ).get(year_name, {}).get(semester, [])
-
-        if subject not in allowed_subjects:
-            return "Invalid subject for selected department, year and semester."
-
-        if not file or not file.filename:
-            return "Please select a PDF file."
-
-        if not file.filename.lower().endswith(".pdf"):
-            return "Only PDF files are allowed."
-
-        file_data = file.read()
-
-        if not file_data.startswith(b"%PDF-"):
-            return "The selected file is not a valid PDF."
-
-        filename = str(uuid.uuid4()) + ".pdf"
-
-        file_path = os.path.join(UPLOAD_FOLDER, filename)
-
-        with open(file_path, "wb") as destination:
-            destination.write(file_data)
-
-        conn = get_db()
-        cursor = conn.cursor()
-
-        cursor.execute("""
-            INSERT INTO materials
-            (subject, material_type, filename, department, year, semester)
-            VALUES (?, ?, ?, ?, ?, ?)
-        """, (
-            subject,
-            material_type.title(),
-            filename,
-            ALLOWED_DEPARTMENTS[department.lower()],
-            ALLOWED_YEARS[year.lower()],
-            semester
-        ))
-
-        conn.commit()
-        conn.close()
-
-        return "PDF uploaded successfully!"
-
-    return render_template("upload.html")
-
 # ---------------- ZIP BULK UPLOAD ----------------
 
 @app.route("/bulk-upload", methods=["GET", "POST"])
@@ -887,226 +806,263 @@ def bulk_upload():
         zip_file = request.files.get("zipfile")
 
         if not zip_file or not zip_file.filename.lower().endswith(".zip"):
-            return "Please select a ZIP file."
-
-        zip_path = os.path.join(
-            BULK_FOLDER,
-            str(uuid.uuid4()) + ".zip"
-        )
-
-        zip_file.save(zip_path)
+            return "Please upload a valid ZIP file."
 
         uploaded = 0
         skipped = 0
-        created_files = []
-
-        conn = None
+        saved_files = []
 
         try:
-
-            if not zipfile.is_zipfile(zip_path):
-                return "Invalid ZIP file."
-
-            with zipfile.ZipFile(zip_path, "r") as archive:
-
-                infos = archive.infolist()
-
-                total_size = sum(item.file_size for item in infos)
-
-                if total_size > 100 * 1024 * 1024:
-                    return "ZIP contents exceed the 100 MB limit."
+            with zipfile.ZipFile(zip_file) as z:
 
                 conn = get_db()
                 cursor = conn.cursor()
 
-                cursor.execute("SELECT filename FROM materials")
-                existing_rows = cursor.fetchall()
+                try:
+                    for file_info in z.infolist():
 
-                existing_hashes = set()
+                        if file_info.is_dir():
+                            continue
 
-                for row in existing_rows:
+                        filename = file_info.filename.replace("\\", "/")
+                        parts = filename.split("/")
 
-                    old_path = os.path.join(
-                        UPLOAD_FOLDER,
-                        row["filename"]
-                    )
+                        # Expected: 7 parts
+                        if len(parts) != 7:
+                            skipped += 1
+                            continue
 
-                    if os.path.isfile(old_path):
+                        parent, department, year, semester, subject, material_type, original_filename = parts
 
-                        with open(old_path, "rb") as old_file:
-                            old_hash = hashlib.sha256(
-                                old_file.read()
-                            ).hexdigest()
+                        # Check parent folder
+                        if parent != "bulk_materials":
+                            skipped += 1
+                            continue
 
-                        existing_hashes.add(old_hash)
+                        # Prevent unsafe paths
+                        if (
+                            filename.startswith("/")
+                            or ".." in parts
+                            or not original_filename
+                        ):
+                            skipped += 1
+                            continue
 
-                for item in infos:
-
-                    if item.is_dir():
-                        continue
-
-                    if not item.filename.lower().endswith(".pdf"):
-                        skipped += 1
-                        continue
-
-                    path = item.filename.replace("\\", "/")
-                    parts = path.split("/")
-
-
-
-                    if path.startswith("/") or ".." in parts:
-                        skipped += 1
-                        continue
-
-                    if parts and parts[0].lower() == "bulk_materials":
-                        parts = parts[1:]
-
-                    # New folder structure has 6 parts
-                    if len(parts) != 6:
-                        skipped += 1
-                        continue
-
-                    department = parts[0].strip()
-                    year = parts[1].strip()
-                    semester = parts[2].strip()
-                    subject = parts[3].strip()
-                    category = parts[4].strip().lower()
-
-                    # Check category
-                    if category not in ["notes", "pyqs"]:
-                        skipped += 1
-                        continue
-
-                    # Check department
-                    if department.lower() not in ALLOWED_DEPARTMENTS:
-                        skipped += 1
-                        continue
-
-                    # Check year
-                    if year.lower() not in ALLOWED_YEARS:
-                        skipped += 1
-                        continue
-
-                    # Check semester
-                    if semester.lower() not in [
-                        f"semester {i}" for i in range(1, 9)
-                    ]:
-                        skipped += 1
-                        continue
-
-                    # Get correct department, year and semester
-                    department_name = ALLOWED_DEPARTMENTS[
-                        department.lower()
-                    ]
-
-                    year_name = ALLOWED_YEARS[
-                        year.lower()
-                    ]
-
-                    semester_name = f"Semester {int(semester.split()[-1])}"
-
-                    # Check subject
-                    allowed_subjects = DEPARTMENT_SUBJECTS.get(
-                        department_name, {}
-                    ).get(year_name, {}).get(semester_name, [])
-
-                    if subject not in allowed_subjects:
-                        skipped += 1
-                        continue
-
-                    # Check file size
-                    if item.file_size > 20 * 1024 * 1024:
-                        skipped += 1
-                        continue
-
-                    with archive.open(item) as source:
-                        file_data = source.read(
-                            20 * 1024 * 1024 + 1
+                        # Validate department
+                        department_name = ALLOWED_DEPARTMENTS.get(
+                            department.strip().lower()
                         )
 
-                    if len(file_data) > 20 * 1024 * 1024:
-                        skipped += 1
-                        continue
+                        if not department_name:
+                            skipped += 1
+                            continue
 
-                    # Validate PDF
-                    if not file_data.startswith(b"%PDF-"):
-                        skipped += 1
-                        continue
+                        # Validate year
+                        year_name = ALLOWED_YEARS.get(
+                            year.strip().lower()
+                        )
 
-                    # Check duplicate PDF
-                    file_hash = hashlib.sha256(
-                        file_data
-                    ).hexdigest()
+                        if not year_name:
+                            skipped += 1
+                            continue
 
-                    if file_hash in existing_hashes:
-                        skipped += 1
-                        continue
+                        # Validate semester
+                        if semester not in DEPARTMENT_SUBJECTS.get(
+                            department_name, {}
+                        ).get(year_name, {}):
+                            skipped += 1
+                            continue
 
-                    # Save PDF
-                    filename = str(uuid.uuid4()) + ".pdf"
+                        # Validate subject
+                        allowed_subjects = DEPARTMENT_SUBJECTS[
+                            department_name
+                        ][year_name][semester]
 
-                    file_path = os.path.join(
-                        UPLOAD_FOLDER,
-                        filename
-                    )
+                        if subject.strip() not in allowed_subjects:
+                            skipped += 1
+                            continue
 
-                    with open(file_path, "wb") as destination:
-                        destination.write(file_data)
+                        # Validate material type
+                        material_type = material_type.strip().lower()
 
-                    created_files.append(file_path)
+                        if material_type not in ["notes", "pyqs"]:
+                            skipped += 1
+                            continue
 
-                    # Save all details in database
-                    cursor.execute("""
-                        INSERT INTO materials
-                        (
-                            subject,
+                        material_type = material_type.title()
+
+                        # Only PDF files
+                        if not original_filename.lower().endswith(".pdf"):
+                            skipped += 1
+                            continue
+
+                        # Check file size
+                        if file_info.file_size > 110 * 1024 * 1024:
+                            skipped += 1
+                            continue
+
+                        # Read PDF
+                        with z.open(file_info) as source:
+                            file_data = source.read(
+                                110 * 1024 * 1024 + 1
+                            )
+
+                        if not file_data.startswith(b"%PDF-"):
+                            skipped += 1
+                            continue
+
+                        if len(file_data) > 110 * 1024 * 1024:
+                            skipped += 1
+                            continue
+
+                        # Generate unique filename
+                        unique_name = str(uuid.uuid4()) + ".pdf"
+
+                        save_path = os.path.join(
+                            UPLOAD_FOLDER,
+                            unique_name
+                        )
+
+                        # Save PDF
+                        with open(save_path, "wb") as destination:
+                            destination.write(file_data)
+
+                        saved_files.append(save_path)
+
+                        # Insert into database
+                        cursor.execute("""
+                            INSERT INTO materials
+                            (subject, material_type, filename,
+                             department, year, semester)
+                            VALUES (?, ?, ?, ?, ?, ?)
+                        """, (
+                            subject.strip(),
                             material_type,
-                            filename,
-                            department,
-                            year,
+                            unique_name,
+                            department_name,
+                            year_name,
                             semester
-                        )
-                        VALUES (?, ?, ?, ?, ?, ?)
-                    """, (
-                        subject,
-                        category.title(),
-                        filename,
-                        department_name,
-                        year_name,
-                        semester_name
-                    ))
+                        ))
 
-                    existing_hashes.add(file_hash)
-                    uploaded += 1
+                        uploaded += 1
 
-                conn.commit()
-                conn.close()
-                conn = None
+                    conn.commit()
+
+                except Exception:
+                    conn.rollback()
+
+                    for path in saved_files:
+                        if os.path.exists(path):
+                            os.remove(path)
+
+                    raise
+
+                finally:
+                    conn.close()
 
             return (
                 f"Bulk upload completed! "
-                f"{uploaded} PDFs uploaded, "
-                f"{skipped} files skipped."
+                f"Uploaded: {uploaded}, Skipped: {skipped}"
             )
 
-        except Exception as error:
+        except zipfile.BadZipFile:
+            return "Invalid or corrupted ZIP file."
 
-            if conn:
-                conn.rollback()
-                conn.close()
-
-            for file_path in created_files:
-                if os.path.exists(file_path):
-                    os.remove(file_path)
-
-            return "Bulk upload failed: " + str(error)
-
-        finally:
-
-            if os.path.exists(zip_path):
-                os.remove(zip_path)
+        except Exception as e:
+            return f"Upload error: {str(e)}"
 
     return render_template("bulk_upload.html")
+
+#-------------------------------------------------
+
+@app.route("/upload", methods=["GET", "POST"])
+def upload():
+
+    if "student_id" not in session:
+        return redirect(url_for("login"))
+
+    if request.method == "POST":
+
+        department = request.form.get("department", "").strip()
+        year = request.form.get("year", "").strip()
+        semester = request.form.get("semester", "").strip()
+        subject = request.form.get("subject", "").strip()
+        material_type = request.form.get("material_type", "").strip()
+        file = request.files.get("file")
+
+        department_name = ALLOWED_DEPARTMENTS.get(department.lower())
+        year_name = ALLOWED_YEARS.get(year.lower())
+
+        if not department_name or not year_name:
+            flash("Invalid department or year.")
+            return redirect(url_for("upload"))
+
+        allowed_subjects = DEPARTMENT_SUBJECTS.get(
+            department_name, {}
+        ).get(year_name, {}).get(semester, [])
+
+        if subject not in allowed_subjects:
+            flash("Invalid subject or semester.")
+            return redirect(url_for("upload"))
+
+        if material_type not in ["Notes", "PYQs"]:
+            flash("Invalid material type.")
+            return redirect(url_for("upload"))
+
+        if not file or not file.filename.lower().endswith(".pdf"):
+            flash("Please select a valid PDF file.")
+            return redirect(url_for("upload"))
+
+        file_data = file.read(110 * 1024 * 1024 + 1)
+
+        if not file_data.startswith(b"%PDF-") or len(file_data) > 110 * 1024 * 1024:
+            flash("Invalid PDF or file exceeds 110 MB.")
+            return redirect(url_for("upload"))
+
+        unique_name = str(uuid.uuid4()) + ".pdf"
+
+        save_path = os.path.join(UPLOAD_FOLDER, unique_name)
+
+        try:
+            with open(save_path, "wb") as destination:
+                destination.write(file_data)
+
+            conn = get_db()
+            cursor = conn.cursor()
+
+            cursor.execute("""
+                INSERT INTO materials
+                (subject, material_type, filename,
+                 department, year, semester)
+                VALUES (?, ?, ?, ?, ?, ?)
+            """, (
+                subject,
+                material_type,
+                unique_name,
+                department_name,
+                year_name,
+                semester
+            ))
+
+            conn.commit()
+            conn.close()
+
+            flash("Material uploaded successfully!")
+            return redirect(url_for("upload"))
+
+        except Exception as e:
+            if os.path.exists(save_path):
+                os.remove(save_path)
+
+            try:
+                conn.close()
+            except:
+                pass
+
+            flash("Upload failed: " + str(e))
+            return redirect(url_for("upload"))
+
+    return render_template("upload.html")
 
 # ---------------- DOWNLOAD ----------------
 
@@ -1135,6 +1091,7 @@ def logout():
 #-----------------------------------------------------
 
 
+
 @app.route("/get_subjects")
 def get_subjects():
 
@@ -1142,21 +1099,36 @@ def get_subjects():
     year = request.args.get("year", "").strip()
     semester = request.args.get("semester", "").strip()
 
-    department = ALLOWED_DEPARTMENTS.get(
-        department.lower(), department
+    # Match department
+    department_name = next(
+        (d for d in DEPARTMENT_SUBJECTS
+         if d.lower() == department.lower()),
+        None
     )
 
-    year = ALLOWED_YEARS.get(
-        year.lower(), year
-    )
+    # Match year
+    year_name = next(
+        (y for y in DEPARTMENT_SUBJECTS.get(department_name, {})
+         if y.lower() == year.lower()),
+        None
+    ) if department_name else None
 
-    semester = semester.title()
+    # Match semester
+    semester_name = next(
+        (s for s in DEPARTMENT_SUBJECTS[department_name][year_name]
+         if s.lower() == semester.lower()),
+        None
+    ) if department_name and year_name else None
 
-    subjects = DEPARTMENT_SUBJECTS.get(
-        department, {}
-    ).get(year, {}).get(semester, [])
+    if not semester_name:
+        return jsonify({"subjects": []})
+
+    subjects = DEPARTMENT_SUBJECTS[
+        department_name
+    ][year_name][semester_name]
 
     return jsonify({"subjects": subjects})
+
 
 
 # ---------------- RUN APPLICATION ----------------
