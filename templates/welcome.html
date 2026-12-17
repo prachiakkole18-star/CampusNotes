@@ -1,0 +1,19 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Welcome</title>
+</head>
+<body>
+
+    <h1>Welcome to CampusNotes!</h1>
+    <h2>Login Successful</h2>
+
+    <p>Hello {{ session['student_name'] }}</p>
+
+    <a href="{{ url_for('dashboard') }}">
+        Continue to Dashboard
+    </a>
+
+</body>
+</html>
