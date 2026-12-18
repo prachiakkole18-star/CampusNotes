@@ -5,7 +5,7 @@ import sqlite3
 import zipfile
 import hashlib
 import requests
-
+import secrets
 
 from bs4 import BeautifulSoup
 from urllib.parse import urljoin, urlparse, unquote
@@ -430,7 +430,7 @@ app = Flask(__name__)
 
 app.secret_key = "campusnotes_secret_key_123"
 ADMIN_EMAIL = "admin@campusnotes.com"
-ADMIN_PASSWORD = "ChangeThisPassword123!"
+ADMIN_PASSWORD = "campus@2026"
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -686,6 +686,7 @@ def login():
         return "Invalid email or password."
 
     return render_template("login.html")
+#---------------------admin login-----------
 
 @app.route("/admin-login", methods=["GET", "POST"])
 def admin_login():
@@ -722,7 +723,7 @@ def admin_history():
     cursor = conn.cursor()
 
     cursor.execute("""
-        SELECT email, login_time, ip_address, status
+        SELECT id, email, login_time, ip_address, status
         FROM login_history
         ORDER BY id DESC
     """)
@@ -734,6 +735,38 @@ def admin_history():
         "admin_history.html",
         history=history
     )
+
+@app.route("/delete-history/<int:history_id>", methods=["POST"])
+@admin_required
+def delete_history(history_id):
+
+    conn = get_db()
+    cursor = conn.cursor()
+
+    cursor.execute(
+        "DELETE FROM login_history WHERE id = ?",
+        (history_id,)
+    )
+
+    conn.commit()
+    conn.close()
+
+    return redirect(url_for("admin_history"))
+
+
+@app.route("/delete-all-history", methods=["POST"])
+@admin_required
+def delete_all_history():
+
+    conn = get_db()
+    cursor = conn.cursor()
+
+    cursor.execute("DELETE FROM login_history")
+
+    conn.commit()
+    conn.close()
+
+    return redirect(url_for("admin_history"))
 
 # ---------------- CONFIRM LOGIN ----------------
 
@@ -767,11 +800,6 @@ def notes():
     conn = get_db()
     cursor = conn.cursor()
 
-    cursor.execute("""
-        SELECT * FROM materials
-        WHERE LOWER(TRIM(material_type)) = 'notes'
-        ORDER BY department, year, subject
-    """)
 
     materials = cursor.fetchall()
 
