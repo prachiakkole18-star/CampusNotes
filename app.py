@@ -508,6 +508,16 @@ def create_database():
         )
     """)
 
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS login_history (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            email TEXT NOT NULL,
+            login_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            ip_address TEXT,
+            status TEXT
+        )
+    """)
+
     conn.commit()
     conn.close()
 
@@ -624,6 +634,7 @@ def register():
 
 
 # ---------------- LOGIN ----------------
+
 @app.route("/login", methods=["GET", "POST"])
 def login():
 
@@ -641,18 +652,36 @@ def login():
         )
 
         student = cursor.fetchone()
-        conn.close()
 
         if student and check_password_hash(student["password"], password):
+
+            cursor.execute("""
+                INSERT INTO login_history
+                (email, ip_address, status)
+                VALUES (?, ?, ?)
+            """, (email, request.remote_addr, "Success"))
+
+            conn.commit()
+            conn.close()
 
             session["student_id"] = student["id"]
             session["student_name"] = student["name"]
 
             return redirect(url_for("confirm_login"))
 
+        cursor.execute("""
+            INSERT INTO login_history
+            (email, ip_address, status)
+            VALUES (?, ?, ?)
+        """, (email, request.remote_addr, "Failed"))
+
+        conn.commit()
+        conn.close()
+
         return "Invalid email or password."
 
     return render_template("login.html")
+
 # ---------------- CONFIRM LOGIN ----------------
 
 @app.route("/confirm-login")
