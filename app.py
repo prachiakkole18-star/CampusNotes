@@ -429,6 +429,8 @@ DEPARTMENT_SUBJECTS = {
 app = Flask(__name__)
 
 app.secret_key = "campusnotes_secret_key_123"
+ADMIN_EMAIL = "admin@campusnotes.com"
+ADMIN_PASSWORD = "ChangeThisPassword123!"
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -684,6 +686,54 @@ def login():
         return "Invalid email or password."
 
     return render_template("login.html")
+
+@app.route("/admin-login", methods=["GET", "POST"])
+def admin_login():
+
+    if request.method == "POST":
+
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
+
+        if email == ADMIN_EMAIL.lower() and password == ADMIN_PASSWORD:
+
+            session["is_admin"] = True
+            return redirect(url_for("admin_history"))
+
+        return "Invalid Admin Email or Password!"
+
+    return render_template("admin_login.html")
+
+
+def admin_required(function):
+    @wraps(function)
+    def wrapper(*args, **kwargs):
+        if not session.get("is_admin"):
+            return redirect(url_for("admin_login"))
+        return function(*args, **kwargs)
+    return wrapper
+
+
+@app.route("/admin-history")
+@admin_required
+def admin_history():
+
+    conn = get_db()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        SELECT email, login_time, ip_address, status
+        FROM login_history
+        ORDER BY id DESC
+    """)
+
+    history = cursor.fetchall()
+    conn.close()
+
+    return render_template(
+        "admin_history.html",
+        history=history
+    )
 
 # ---------------- CONFIRM LOGIN ----------------
 
