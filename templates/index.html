@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html>
 <head>
@@ -8,16 +7,24 @@
 <body>
 
     <div class="welcome-container">
+
         <h1>Welcome to CampusNotes</h1>
 
         <p>Your one-stop platform for college study materials.</p>
 
         <div class="welcome-buttons">
+
             <a href="{{ url_for('register') }}">Register</a>
+
             <a href="{{ url_for('login') }}">Login</a>
+
+            <a href="{{ url_for('upload') }}">Upload Materials</a>
+
+            <a href="{{ url_for('admin_login') }}">Admin Login</a>
+
         </div>
+
     </div>
 
 </body>
 </html>
-```
